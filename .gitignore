@@ -1,0 +1,27 @@
+# Virtual environment
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Data files
+*.zip
+*.npy
+*.csv
+
+# ML models
+*.h5
+*.model
+*.ckpt
+
+# Logs
+*.log
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# Environment variables
+.env

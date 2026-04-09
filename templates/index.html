@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>FashionAI</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+    <div class="logo">Fashion<span>AI</span></div>
+
+    <div class="search-bar">
+        <input type="text" id="searchInput" placeholder="Search fashion...">
+        
+        <select id="languageSelect">
+            <option value="en-IN">EN</option>
+            <option value="ta-IN">TA</option>
+            <option value="hi-IN">HI</option>
+        </select>
+
+        <button onclick="startVoice()">🎤</button>
+        <button class="primary-btn" onclick="searchText()">Search</button>
+    </div>
+
+    <div class="nav-actions">
+        <span>🛒 Cart</span>
+        <span>👤 Profile</span>
+    </div>
+</nav>
+
+<div class="container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <h3>Filters</h3>
+
+        <label>Category</label>
+        <select>
+            <option>All</option>
+            <option>Tshirts</option>
+            <option>Shirts</option>
+            <option>Shoes</option>
+        </select>
+
+        <label>Price</label>
+        <input type="range" min="500" max="5000">
+
+        <hr>
+
+        <h3>Image Search</h3>
+        <input type="file" id="imageUpload">
+        <button onclick="searchImage()">Search by Image</button>
+
+        <hr>
+
+        <h3>AI Outfit</h3>
+        <input type="number" id="aiAge" placeholder="Age">
+
+        <select id="aiGender">
+            <option value="Men">Men</option>
+            <option value="Women">Women</option>
+        </select>
+
+        <select id="aiSize">
+            <option>S</option>
+            <option>M</option>
+            <option>L</option>
+            <option>XL</option>
+        </select>
+
+        <input type="text" id="aiOccasion" placeholder="Occasion">
+        <button class="primary-btn" onclick="generateAI()">Generate</button>
+    </aside>
+
+    <!-- MAIN -->
+    <main>
+        <div id="loader" class="loader hidden"></div>
+        <div id="results" class="product-grid"></div>
+    </main>
+
+</div>
+
+<script src="/static/js/script.js"></script>
+</body>
+</html>
