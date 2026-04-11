@@ -1,87 +1,1337 @@
 <!DOCTYPE html>
 <html>
+
 <head>
-    <title>FashionAI</title>
-    <link rel="stylesheet" href="/static/css/style.css">
+    <title>FashionAI - Smart Fashion Assistant</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        /* ========== RESET & BASE ========== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: #f5f5f5;
+            min-height: 100vh;
+        }
+
+        /* ========== NAVBAR ========== */
+        .navbar {
+            background: #ffffff;
+            padding: 1rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            flex-wrap: wrap;
+            gap: 1rem;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #000000;
+        }
+
+        .logo span {
+            color: #666666;
+        }
+
+        .search-bar {
+            display: flex;
+            gap: 0.75rem;
+            flex: 1;
+            max-width: 600px;
+            align-items: center;
+        }
+
+        .search-bar input {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            border: 1px solid #cccccc;
+            border-radius: 4px;
+            font-size: 1rem;
+            background: #ffffff;
+            color: #000000;
+            transition: all 0.2s ease;
+        }
+
+        .search-bar input:focus {
+            outline: none;
+            border-color: #000000;
+        }
+
+        .search-bar select {
+            padding: 0.75rem;
+            border: 1px solid #cccccc;
+            border-radius: 4px;
+            background: #ffffff;
+            cursor: pointer;
+            font-weight: 600;
+            color: #000000;
+        }
+
+        .search-bar select:focus {
+            outline: none;
+            border-color: #000000;
+        }
+
+        .search-bar button {
+            padding: 0.75rem 1.25rem;
+            border: 1px solid #cccccc;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            background: #ffffff;
+            color: #000000;
+        }
+
+        .search-bar button:hover {
+            background: #f0f0f0;
+            border-color: #000000;
+        }
+
+        .search-bar button.voice-btn {
+            background: #000000;
+            color: #ffffff;
+            border: 1px solid #000000;
+        }
+
+        .search-bar button.voice-btn:hover {
+            background: #333333;
+        }
+
+        .search-bar button.lang-toggle-btn {
+            background: #ffffff;
+            color: #000000;
+            min-width: 80px;
+            padding: 0.75rem 1rem;
+        }
+
+        .search-bar button.lang-toggle-btn:hover {
+            background: #f0f0f0;
+            border-color: #000000;
+        }
+
+        .primary-btn {
+            background: #000000;
+            color: #ffffff;
+            border: 1px solid #000000;
+            padding: 0.75rem 1.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .primary-btn:hover {
+            background: #333333;
+        }
+
+        .nav-actions {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        .cart-icon {
+            position: relative;
+            cursor: pointer;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            transition: all 0.2s;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #000000;
+        }
+
+        .cart-icon:hover {
+            background: #f0f0f0;
+        }
+
+        .cart-count {
+            background: #000000;
+            color: #ffffff;
+            border-radius: 50%;
+            width: 22px;
+            height: 22px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.75rem;
+            font-weight: bold;
+            position: absolute;
+            top: -5px;
+            right: -5px;
+        }
+
+        .profile-icon {
+            cursor: pointer;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            transition: all 0.2s;
+            font-weight: 600;
+            color: #000000;
+        }
+
+        .profile-icon:hover {
+            background: #f0f0f0;
+        }
+
+        /* ========== CART MODAL ========== */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 2000;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .modal-content {
+            background: #ffffff;
+            width: 90%;
+            max-width: 600px;
+            margin: 50px auto;
+            border-radius: 8px;
+            padding: 2rem;
+            max-height: 80vh;
+            overflow-y: auto;
+            animation: slideDown 0.3s;
+            border: 1px solid #e0e0e0;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .modal-header h2 {
+            font-size: 1.5rem;
+            color: #000000;
+        }
+
+        .close-modal {
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #666666;
+            transition: all 0.2s;
+        }
+
+        .close-modal:hover {
+            color: #000000;
+        }
+
+        .cart-item {
+            display: flex;
+            gap: 1rem;
+            padding: 1rem;
+            border-bottom: 1px solid #e0e0e0;
+            animation: slideIn 0.3s;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .cart-item img {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 4px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .cart-item-details {
+            flex: 1;
+        }
+
+        .cart-item-name {
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+            color: #000000;
+        }
+
+        .cart-item-price {
+            color: #666666;
+            font-weight: 600;
+        }
+
+        .cart-item-quantity {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .cart-item-quantity button {
+            width: 30px;
+            height: 30px;
+            border: 1px solid #cccccc;
+            background: #ffffff;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s;
+            color: #000000;
+        }
+
+        .cart-item-quantity button:hover {
+            background: #000000;
+            color: #ffffff;
+            border-color: #000000;
+        }
+
+        .remove-item {
+            background: none;
+            border: none;
+            color: #666666;
+            cursor: pointer;
+            font-size: 1.2rem;
+            padding: 0 0.5rem;
+            transition: all 0.2s;
+        }
+
+        .remove-item:hover {
+            color: #000000;
+        }
+
+        .cart-summary {
+            margin-top: 1.5rem;
+            padding-top: 1rem;
+            border-top: 2px solid #e0e0e0;
+        }
+
+        .cart-total {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: #000000;
+        }
+
+        .checkout-btn {
+            width: 100%;
+            padding: 1rem;
+            background: #000000;
+            color: #ffffff;
+            border: 1px solid #000000;
+            border-radius: 4px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .checkout-btn:hover {
+            background: #333333;
+        }
+
+        .empty-cart {
+            text-align: center;
+            padding: 3rem;
+            color: #666666;
+        }
+
+        /* ========== TOAST NOTIFICATION ========== */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #000000;
+            color: #ffffff;
+            padding: 1rem 1.5rem;
+            border-radius: 4px;
+            z-index: 3000;
+            animation: slideUp 0.3s;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(100px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* ========== CONTAINER ========== */
+        .container {
+            display: flex;
+            gap: 2rem;
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        /* ========== SIDEBAR ========== */
+        .sidebar {
+            width: 320px;
+            background: #ffffff;
+            border-radius: 8px;
+            padding: 1.5rem;
+            height: fit-content;
+            position: sticky;
+            top: 100px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e0e0e0;
+        }
+
+        .sidebar h3 {
+            font-size: 1.2rem;
+            margin: 1.5rem 0 1rem 0;
+            color: #000000;
+            position: relative;
+        }
+
+        .sidebar h3:first-child {
+            margin-top: 0;
+        }
+
+        .sidebar label {
+            display: block;
+            margin: 1rem 0 0.5rem 0;
+            font-weight: 600;
+            color: #000000;
+        }
+
+        .sidebar select,
+        .sidebar input[type="text"],
+        .sidebar input[type="number"] {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #cccccc;
+            border-radius: 4px;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+            background: #ffffff;
+            color: #000000;
+        }
+
+        .sidebar select:focus,
+        .sidebar input:focus {
+            outline: none;
+            border-color: #000000;
+        }
+
+        .sidebar input[type="range"] {
+            width: 100%;
+            margin: 0.5rem 0;
+        }
+
+        hr {
+            margin: 1.5rem 0;
+            border: none;
+            height: 1px;
+            background: #e0e0e0;
+        }
+
+        .sidebar button {
+            margin-top: 1rem;
+        }
+
+        /* ========== MAIN CONTENT ========== */
+        main {
+            flex: 1;
+        }
+
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+
+        /* ========== PRODUCT CARD ========== */
+        .product-card {
+            background: #ffffff;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            transition: all 0.2s ease;
+            border: 1px solid #e0e0e0;
+        }
+
+        .product-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .product-card img {
+            width: 100%;
+            height: 280px;
+            object-fit: cover;
+            background: #f0f0f0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .product-info {
+            padding: 1.25rem;
+        }
+
+        .product-name {
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-bottom: 0.5rem;
+            color: #000000;
+        }
+
+        .product-info div:not(.product-name):not(.card-actions) {
+            color: #666666;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .price {
+            font-size: 1.3rem;
+            font-weight: 800;
+            color: #000000;
+            margin: 0.75rem 0;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+
+        .card-actions button {
+            flex: 1;
+            padding: 0.6rem;
+            border: 1px solid #cccccc;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+            background: #ffffff;
+            color: #000000;
+        }
+
+        .card-actions button:first-child {
+            background: #ffffff;
+            color: #000000;
+        }
+
+        .card-actions button:last-child {
+            background: #000000;
+            color: #ffffff;
+            border: 1px solid #000000;
+        }
+
+        .card-actions button:hover {
+            transform: scale(0.98);
+        }
+
+        .card-actions button:last-child:hover {
+            background: #333333;
+        }
+
+        /* ========== LOADER ========== */
+        .loader {
+            border: 3px solid #f0f0f0;
+            border-top: 3px solid #000000;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 4rem auto;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* ========== EMPTY STATE ========== */
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            background: #ffffff;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .empty-state p {
+            font-size: 1.2rem;
+            color: #666666;
+            margin-top: 1rem;
+        }
+
+        .empty-state small {
+            color: #999999;
+        }
+
+        /* ========== RESPONSIVE ========== */
+        @media (max-width: 968px) {
+            .container {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                position: static;
+            }
+
+            .navbar {
+                flex-direction: column;
+            }
+
+            .search-bar {
+                width: 100%;
+                max-width: none;
+            }
+
+            .product-grid {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+                gap: 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 0 1rem;
+            }
+
+            .search-bar {
+                flex-wrap: wrap;
+            }
+
+            .search-bar select,
+            .search-bar button {
+                flex: 1;
+            }
+
+            .modal-content {
+                width: 95%;
+                margin: 20px auto;
+                padding: 1rem;
+            }
+        }
+
+        /* ========== SCROLLBAR ========== */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f0f0f0;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #666666;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #000000;
+        }
+    </style>
 </head>
+
 <body>
 
-<!-- NAVBAR -->
-<nav class="navbar">
-    <div class="logo">Fashion<span>AI</span></div>
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="logo" onclick="location.reload()">Fashion<span>AI</span></div>
 
-    <div class="search-bar">
-        <input type="text" id="searchInput" placeholder="Search fashion...">
-        
-        <select id="languageSelect">
-            <option value="en-IN">EN</option>
-            <option value="ta-IN">TA</option>
-            <option value="hi-IN">HI</option>
-        </select>
+        <div class="search-bar">
+            <input type="text" id="searchInput" placeholder="Search fashion...">
 
-        <button onclick="startVoice()">🎤</button>
-        <button class="primary-btn" onclick="searchText()">Search</button>
+            <button class="voice-btn" onclick="startVoice()">🎤 Voice</button>
+            <button id="langToggleBtn" class="lang-toggle-btn" onclick="toggleLanguage()">🇬🇧 EN</button>
+            <input type="hidden" id="languageSelect" value="en-IN">
+            <button class="primary-btn" onclick="searchText()">🔍 Search</button>
+        </div>
+
+        <div class="nav-actions">
+            <div class="cart-icon" onclick="openCart()">
+                🛒 Cart
+                <span id="cartCount" class="cart-count">0</span>
+            </div>
+            <div class="profile-icon">👤 Profile</div>
+        </div>
+    </nav>
+
+    <!-- CART MODAL -->
+    <div id="cartModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🛒 Your Shopping Cart</h2>
+                <span class="close-modal" onclick="closeCart()">&times;</span>
+            </div>
+            <div id="cartItems"></div>
+            <div id="cartSummary" class="cart-summary"></div>
+        </div>
     </div>
 
-    <div class="nav-actions">
-        <span>🛒 Cart</span>
-        <span>👤 Profile</span>
+    <div class="container">
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <h3>🎯 Filters</h3>
+
+            <label>📂 Category</label>
+            <select id="categoryFilter">
+                <option value="all">All Categories</option>
+                <option value="tshirts">T-Shirts</option>
+                <option value="shirts">Shirts</option>
+                <option value="shoes">Shoes</option>
+                <option value="jeans">Jeans</option>
+            </select>
+
+            <label>💰 Price Range</label>
+            <input type="range" min="500" max="5000" id="priceRange">
+            <div style="display: flex; justify-content: space-between; margin-top: 0.25rem;">
+                <span>₹500</span>
+                <span>₹5000</span>
+            </div>
+
+            <hr>
+
+            <h3>📸 Image Search</h3>
+            <input type="file" id="imageUpload" accept="image/*">
+            <button onclick="searchImage()" class="primary-btn">🔎 Search by Image</button>
+
+            <hr>
+
+            <h3>✨ AI Outfit Generator</h3>
+            <input type="number" id="aiAge" placeholder="Age" min="1" max="100">
+
+            <select id="aiGender">
+                <option value="Men">👨 Men</option>
+                <option value="Women">👩 Women</option>
+                <option value="Unisex">🔄 Unisex</option>
+            </select>
+
+            <select id="aiSize">
+                <option>S</option>
+                <option>M</option>
+                <option>L</option>
+                <option>XL</option>
+                <option>XXL</option>
+            </select>
+
+            <input type="text" id="aiOccasion" placeholder="Occasion (e.g., Party, Wedding)">
+
+            <button class="primary-btn" onclick="generateAI()">✨ Generate Outfit</button>
+        </aside>
+
+        <!-- MAIN -->
+        <main>
+            <div id="loader" class="loader hidden"></div>
+            <div id="results" class="product-grid"></div>
+        </main>
+
     </div>
-</nav>
 
-<div class="container">
+    <script>
+        // ========== TRANSLATIONS ==========
+        let currentLang = 'en';
+        const transDict = {
+            en: {
+                logo: "Fashion<span>AI</span>",
+                searchPlaceholder: "Search fashion...",
+                voiceBtn: "🎤 Voice",
+                searchBtn: "🔍 Search",
+                cartBtn: "🛒 Cart",
+                profileBtn: "👤 Profile",
+                filtersTitle: "🎯 Filters",
+                catLabel: "📂 Category",
+                catAll: "All Categories",
+                catTshirts: "T-Shirts",
+                catShirts: "Shirts",
+                catShoes: "Shoes",
+                catJeans: "Jeans",
+                priceLabel: "💰 Price Range",
+                imgSearchTitle: "📸 Image Search",
+                searchImgBtn: "🔎 Search by Image",
+                aiTitle: "✨ AI Outfit Generator",
+                aiAge: "Age",
+                aiOccasion: "Occasion (e.g., Party, Wedding)",
+                aiGenBtn: "✨ Generate Outfit",
+                men: "👨 Men",
+                women: "👩 Women",
+                unisex: "🔄 Unisex",
+                cartModalTitle: "🛒 Your Shopping Cart",
+                emptyCartText: "Your cart is empty",
+                emptyCartSub: "Start adding some fashionable items!",
+                checkoutBtn: "Process to Pay 🚀",
+                emptyResText: "No products found",
+                emptyResSub: "Try adjusting your search or filters",
+                viewBtn: "👁️ View",
+                addCartBtn: "🛒 Add to Cart",
+                toastEn: "Language toggled to English",
+                toastTa: "Language toggled to Tamil",
+                scanToPay: "Scan to Pay",
+                scanSub: "Process your payment using any UPI app.",
+                payCompletedBtn: "Payment Completed ✅",
+                toastPaySuccess: "🎉 Payment successful! Thank you!"
+            },
+            ta: {
+                logo: "ஃபேஷன்<span>AI</span>",
+                searchPlaceholder: "ஃபேஷன் தேடுங்கள்...",
+                voiceBtn: "🎤 குரல்",
+                searchBtn: "🔍 தேடல்",
+                cartBtn: "🛒 வண்டி",
+                profileBtn: "👤 தளம்",
+                filtersTitle: "🎯 வடிகட்டிகள்",
+                catLabel: "📂 வகை",
+                catAll: "அனைத்து வகைகள்",
+                catTshirts: "டி-ஷர்ட்டுகள்",
+                catShirts: "சட்டைகள்",
+                catShoes: "காலணிகள்",
+                catJeans: "ஜீன்ஸ்",
+                priceLabel: "💰 விலை வரம்பு",
+                imgSearchTitle: "📸 படத் தேடல்",
+                searchImgBtn: "🔎 படத்தால் தேடு",
+                aiTitle: "✨ AI உடை உருவாக்கி",
+                aiAge: "வயது",
+                aiOccasion: "நிகழ்வு (எ.கா: விழா, திருமணம்)",
+                aiGenBtn: "✨ ஆடை உருவாக்கு",
+                men: "👨 ஆண்கள்",
+                women: "👩 பெண்கள்",
+                unisex: "🔄 இருபாலர்",
+                cartModalTitle: "🛒 உங்கள் வணிக வண்டி",
+                emptyCartText: "உங்கள் வண்டி காலியாக உள்ளது",
+                emptyCartSub: "சில பேஷன் பொருட்களை சேர்க்க தொடங்குங்கள்!",
+                checkoutBtn: "பணம் செலுத்த தொடரவும் 🚀",
+                emptyResText: "எந்த பொருட்களும் இல்லை",
+                emptyResSub: "உங்கள் தேடல் அல்லது வடிகட்டியை மாற்றவும்",
+                viewBtn: "👁️ காண்க",
+                addCartBtn: "🛒 வண்டியில் சேர்",
+                toastEn: "Language toggled to English",
+                toastTa: "மொழி தமிழுக்கு மாற்றப்பட்டது",
+                scanToPay: "பணம் செலுத்த ஸ்கேன் செய்யவும்",
+                scanSub: "உங்களின் UPI செயலியை பயன்படுத்தி பணம் செலுத்துங்கள்.",
+                payCompletedBtn: "பணம் செலுத்தப்பட்டது ✅",
+                toastPaySuccess: "🎉 கட்டணம் வெற்றிகரமானது! நன்றி!"
+            }
+        };
 
-    <!-- SIDEBAR -->
-    <aside class="sidebar">
-        <h3>Filters</h3>
+        function applyTranslation() {
+            const lang = transDict[currentLang];
+            document.querySelector('.logo').innerHTML = lang.logo;
+            document.getElementById('searchInput').placeholder = lang.searchPlaceholder;
+            document.querySelector('.voice-btn').innerText = lang.voiceBtn;
+            document.querySelector('.search-bar .primary-btn').innerText = lang.searchBtn;
 
-        <label>Category</label>
-        <select>
-            <option>All</option>
-            <option>Tshirts</option>
-            <option>Shirts</option>
-            <option>Shoes</option>
-        </select>
+            const cartCountElement = document.getElementById('cartCount');
+            const count = cartCountElement ? cartCountElement.innerText : '0';
+            document.querySelector('.cart-icon').innerHTML = `${lang.cartBtn} <span id="cartCount" class="cart-count">${count}</span>`;
 
-        <label>Price</label>
-        <input type="range" min="500" max="5000">
+            document.querySelector('.profile-icon').innerText = lang.profileBtn;
 
-        <hr>
+            const headers = document.querySelectorAll('.sidebar h3');
+            if (headers.length >= 3) {
+                headers[0].innerText = lang.filtersTitle;
+                headers[1].innerText = lang.imgSearchTitle;
+                headers[2].innerText = lang.aiTitle;
+            }
 
-        <h3>Image Search</h3>
-        <input type="file" id="imageUpload">
-        <button onclick="searchImage()">Search by Image</button>
+            const labels = document.querySelectorAll('.sidebar label');
+            if (labels.length >= 2) {
+                labels[0].innerText = lang.catLabel;
+                labels[1].innerText = lang.priceLabel;
+            }
 
-        <hr>
+            const catSelect = document.getElementById('categoryFilter');
+            if (catSelect) {
+                catSelect.options[0].text = lang.catAll;
+                catSelect.options[1].text = lang.catTshirts;
+                catSelect.options[2].text = lang.catShirts;
+                catSelect.options[3].text = lang.catShoes;
+                catSelect.options[4].text = lang.catJeans;
+            }
 
-        <h3>AI Outfit</h3>
-        <input type="number" id="aiAge" placeholder="Age">
+            const aiGenderSelect = document.getElementById('aiGender');
+            if (aiGenderSelect) {
+                aiGenderSelect.options[0].text = lang.men;
+                aiGenderSelect.options[1].text = lang.women;
+                aiGenderSelect.options[2].text = lang.unisex;
+            }
 
-        <select id="aiGender">
-            <option value="Men">Men</option>
-            <option value="Women">Women</option>
-        </select>
+            document.querySelector('button[onclick="searchImage()"]').innerText = lang.searchImgBtn;
+            document.querySelector('button[onclick="generateAI()"]').innerText = lang.aiGenBtn;
 
-        <select id="aiSize">
-            <option>S</option>
-            <option>M</option>
-            <option>L</option>
-            <option>XL</option>
-        </select>
+            document.getElementById('aiAge').placeholder = lang.aiAge;
+            document.getElementById('aiOccasion').placeholder = lang.aiOccasion;
 
-        <input type="text" id="aiOccasion" placeholder="Occasion">
-        <button class="primary-btn" onclick="generateAI()">Generate</button>
-    </aside>
+            const cartModalHeader = document.querySelector('.modal-header h2');
+            if (cartModalHeader) cartModalHeader.innerText = lang.cartModalTitle;
 
-    <!-- MAIN -->
-    <main>
-        <div id="loader" class="loader hidden"></div>
-        <div id="results" class="product-grid"></div>
-    </main>
+            renderCart();
+            if (currentResults && currentResults.length > 0) {
+                displayResults(currentResults);
+            } else if (document.querySelector('.empty-state')) {
+                displayResults([]);
+            }
+        }
 
-</div>
+        // ========== CART FUNCTIONALITY ==========
+        let cart = JSON.parse(localStorage.getItem('fashionCart')) || [];
 
-<script src="/static/js/script.js"></script>
+        // Save cart to localStorage
+        function saveCart() {
+            localStorage.setItem('fashionCart', JSON.stringify(cart));
+            updateCartCount();
+        }
+
+        // Update cart count badge
+        function updateCartCount() {
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            const cartCountElement = document.getElementById('cartCount');
+            if (cartCountElement) {
+                cartCountElement.textContent = totalItems;
+            }
+        }
+
+        // Add to cart function
+        function addToCart(id) {
+            const product = currentResults.find(item => item.id == id);
+
+            if (!product) {
+                showToast('Product not found!', 'error');
+                return;
+            }
+
+            const existingItem = cart.find(item => item.id == id);
+
+            if (existingItem) {
+                existingItem.quantity++;
+                showToast(`✅ Added another ${product.name} to cart!`, 'success');
+            } else {
+                cart.push({
+                    id: product.id,
+                    name: product.name,
+                    price: product.price,
+                    category: product.category,
+                    color: product.color,
+                    image: `/data/images/${product.id}.jpg`,
+                    quantity: 1
+                });
+                showToast(`✅ ${product.name} added to cart!`, 'success');
+            }
+
+            saveCart();
+            renderCart();
+        }
+
+        // Remove from cart
+        function removeFromCart(id) {
+            cart = cart.filter(item => item.id != id);
+            saveCart();
+            renderCart();
+            showToast('🗑️ Item removed from cart', 'info');
+        }
+
+        // Update quantity
+        function updateQuantity(id, change) {
+            const item = cart.find(item => item.id == id);
+            if (item) {
+                item.quantity += change;
+                if (item.quantity <= 0) {
+                    removeFromCart(id);
+                } else {
+                    saveCart();
+                    renderCart();
+                }
+            }
+        }
+
+        // Get cart total
+        function getCartTotal() {
+            return cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+        }
+
+        // Render cart modal content
+        function renderCart() {
+            const cartItemsContainer = document.getElementById('cartItems');
+            const cartSummaryContainer = document.getElementById('cartSummary');
+
+            if (!cartItemsContainer) return;
+
+            if (cart.length === 0) {
+                cartItemsContainer.innerHTML = `
+            <div class="empty-cart">
+                <div style="font-size: 4rem;">🛒</div>
+                <p>${transDict[currentLang].emptyCartText}</p>
+                <small>${transDict[currentLang].emptyCartSub}</small>
+            </div>
+        `;
+                cartSummaryContainer.innerHTML = '';
+                return;
+            }
+
+            // Render cart items
+            cartItemsContainer.innerHTML = cart.map(item => `
+        <div class="cart-item">
+            <img src="${item.image}" onerror="this.src='https://via.placeholder.com/80x80?text=No+Image'">
+            <div class="cart-item-details">
+                <div class="cart-item-name">${item.name}</div>
+                <div class="cart-item-price">₹${item.price}</div>
+                <div class="cart-item-quantity">
+                    <button onclick="updateQuantity('${item.id}', -1)">-</button>
+                    <span style="min-width: 30px; text-align: center;">${item.quantity}</span>
+                    <button onclick="updateQuantity('${item.id}', 1)">+</button>
+                </div>
+            </div>
+            <button class="remove-item" onclick="removeFromCart('${item.id}')">🗑️</button>
+        </div>
+    `).join('');
+
+            // Render summary
+            const total = getCartTotal();
+            const itemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+
+            cartSummaryContainer.innerHTML = `
+        <div class="cart-total">
+            <span>Total (${itemCount} items):</span>
+            <span style="font-size: 1.5rem; color: #667eea;">₹${total}</span>
+        </div>
+        <button class="checkout-btn" onclick="checkout()">${transDict[currentLang].checkoutBtn}</button>
+    `;
+        }
+
+        // Open cart modal
+        function openCart() {
+            const modal = document.getElementById('cartModal');
+            modal.style.display = 'block';
+            renderCart();
+        }
+
+        // Close cart modal
+        function closeCart() {
+            const modal = document.getElementById('cartModal');
+            modal.style.display = 'none';
+        }
+
+        // Checkout function
+        function checkout() {
+            if (cart.length === 0) {
+                showToast('Your cart is empty!', 'error');
+                return;
+            }
+
+            const total = getCartTotal();
+            const qrData = encodeURIComponent(`upi://pay?pa=s.mohamedkasim16718-1@oksbi&pn=mohamed kasim&am=${total}&cu=INR`);
+            const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${qrData}`;
+
+            const cartItemsContainer = document.getElementById('cartItems');
+            const cartSummaryContainer = document.getElementById('cartSummary');
+            const lang = transDict[currentLang];
+
+            cartItemsContainer.innerHTML = `
+                <div style="text-align: center; padding: 2rem;">
+                    <h3>${lang.scanToPay} ₹${total}</h3>
+                    <img src="${qrUrl}" alt="QR Code" style="margin: 1.5rem 0; border-radius: 8px; border: 1px solid #ccc; padding: 10px;">
+                    <p style="color: #666; margin-bottom: 1rem;">${lang.scanSub}</p>
+                    <button class="primary-btn" onclick="finishPayment()">${lang.payCompletedBtn}</button>
+                </div>
+            `;
+            cartSummaryContainer.innerHTML = '';
+        }
+
+        function finishPayment() {
+            const lang = transDict[currentLang];
+            showToast(lang.toastPaySuccess, 'success');
+            cart = [];
+            saveCart();
+            renderCart();
+            closeCart();
+        }
+
+        // Show toast notification
+        function showToast(message, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            toast.innerHTML = message;
+            document.body.appendChild(toast);
+
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function (event) {
+            const modal = document.getElementById('cartModal');
+            if (event.target == modal) {
+                closeCart();
+            }
+        }
+
+        // ========== YOUR EXISTING JAVASCRIPT (ENHANCED) ==========
+        let currentResults = [];
+
+        window.onload = async function () {
+            try {
+                const response = await fetch("/featured");
+                currentResults = await response.json();
+                displayResults(currentResults);
+                updateCartCount();
+            } catch (error) {
+                console.error('Error loading featured products:', error);
+                showToast('Failed to load products', 'error');
+            }
+        };
+
+        function showLoader() {
+            document.getElementById("loader").classList.remove("hidden");
+        }
+
+        function hideLoader() {
+            document.getElementById("loader").classList.add("hidden");
+        }
+
+        async function searchText() {
+            const query = document.getElementById("searchInput").value;
+
+            if (!query.trim()) {
+                showToast('Please enter a search term', 'error');
+                return;
+            }
+
+            showLoader();
+
+            try {
+                const response = await fetch("/text-search", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ query: query, limit: 20 })
+                });
+
+                currentResults = await response.json();
+                hideLoader();
+                displayResults(currentResults);
+                showToast(`Found ${currentResults.length} results`, 'success');
+            } catch (error) {
+                hideLoader();
+                showToast('Search failed. Please try again.', 'error');
+                console.error('Search error:', error);
+            }
+        }
+
+        async function searchImage() {
+            const fileInput = document.getElementById("imageUpload");
+
+            if (!fileInput.files[0]) {
+                showToast('Please select an image first', 'error');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append("image", fileInput.files[0]);
+
+            showLoader();
+
+            try {
+                const response = await fetch("/image-search", {
+                    method: "POST",
+                    body: formData
+                });
+
+                currentResults = await response.json();
+                hideLoader();
+                displayResults(currentResults);
+                showToast(`Found ${currentResults.length} similar items`, 'success');
+            } catch (error) {
+                hideLoader();
+                showToast('Image search failed', 'error');
+                console.error('Image search error:', error);
+            }
+        }
+
+        function displayResults(results) {
+            const container = document.getElementById("results");
+            container.innerHTML = "";
+
+            if (!results || results.length === 0) {
+                container.innerHTML = `
+            <div class="empty-state">
+                <div style="font-size: 4rem;">🔍</div>
+                <p>${transDict[currentLang].emptyResText}</p>
+                <small style="color: #999;">${transDict[currentLang].emptyResSub}</small>
+            </div>
+        `;
+                return;
+            }
+
+            results.forEach(item => {
+                const card = document.createElement("div");
+                card.className = "product-card";
+
+                card.innerHTML = `
+            <img src="/data/images/${item.id}.jpg" onerror="this.src='https://via.placeholder.com/280x280?text=No+Image'">
+            <div class="product-info">
+                <div class="product-name">${item.name || 'Product Name'}</div>
+                <div>📁 ${item.category || 'General'} | 🎨 ${item.color || 'Various'}</div>
+                <div class="price">₹${item.price || '0'}</div>
+                <div class="card-actions">
+                    <button onclick="viewProduct('${item.id}')">${transDict[currentLang].viewBtn}</button>
+                    <button onclick="addToCart('${item.id}')">${transDict[currentLang].addCartBtn}</button>
+                </div>
+            </div>
+        `;
+
+                container.appendChild(card);
+            });
+        }
+
+        function viewProduct(id) {
+            const product = currentResults.find(item => item.id == id);
+            if (product) {
+                showToast(`📱 Viewing ${product.name}`, 'info');
+                // You can redirect to product page here
+                // window.location.href = `/product/${id}`;
+            } else {
+                showToast('Product not found', 'error');
+            }
+        }
+
+        function startVoice() {
+            if (!('webkitSpeechRecognition' in window)) {
+                showToast('Voice search not supported in your browser', 'error');
+                return;
+            }
+
+            const recognition = new webkitSpeechRecognition();
+            const lang = document.getElementById("languageSelect").value;
+
+            recognition.lang = lang;
+
+            recognition.onstart = function () {
+                showToast('🎤 Listening... Speak now', 'info');
+            };
+
+            recognition.onresult = function (event) {
+                const transcript = event.results[0][0].transcript;
+                document.getElementById("searchInput").value = transcript;
+                searchText();
+            };
+
+            recognition.onerror = function () {
+                showToast('Voice recognition failed. Please try again.', 'error');
+            };
+
+            recognition.start();
+        }
+
+        async function generateAI() {
+            const age = document.getElementById("aiAge").value;
+            const gender = document.getElementById("aiGender").value;
+            const size = document.getElementById("aiSize").value;
+            const occasion = document.getElementById("aiOccasion").value;
+
+            if (!age || !occasion) {
+                showToast('Please fill Age and Occasion fields', 'error');
+                return;
+            }
+
+            showLoader();
+
+            try {
+                const response = await fetch("/contextual-ai", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        age: age,
+                        gender: gender,
+                        size: size,
+                        occasion: occasion
+                    })
+                });
+
+                const data = await response.json();
+                hideLoader();
+                displayResults(data);
+                showToast(`✨ Generated ${data.length} outfit suggestions!`, 'success');
+            } catch (error) {
+                hideLoader();
+                showToast('AI generation failed', 'error');
+                console.error('AI error:', error);
+            }
+        }
+
+        function toggleLanguage() {
+            const btn = document.getElementById('langToggleBtn');
+            const hiddenInput = document.getElementById('languageSelect');
+
+            if (hiddenInput.value === 'en-IN') {
+                hiddenInput.value = 'ta-IN';
+                currentLang = 'ta';
+                btn.innerHTML = '🇮🇳 TA';
+                applyTranslation();
+                showToast(transDict['ta'].toastTa, 'info');
+            } else {
+                hiddenInput.value = 'en-IN';
+                currentLang = 'en';
+                btn.innerHTML = '🇬🇧 EN';
+                applyTranslation();
+                showToast(transDict['en'].toastEn, 'info');
+            }
+        }
+    </script>
+
 </body>
+
 </html>
